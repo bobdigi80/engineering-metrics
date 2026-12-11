@@ -14,4 +14,6 @@ public sealed record MetricsSnapshot(
     double? MedianCycleTimeHours,
     double? P90CycleTimeHours,
     int? MedianSize,
-    double? ReviewedShare);
+    double? ReviewedShare,
+    double? MedianHoursReviewToMerge,
+    double? P90HoursReviewToMerge);

@@ -10,8 +10,8 @@ public class MetricsEndpointTests
     private static readonly DateTimeOffset Now = new(2026, 11, 15, 5, 0, 0, TimeSpan.Zero);
 
     private readonly FakeReader _reader = new(
-        new MetricsSnapshot("zeta/repo", Now, 30, 4, 2.5, 6, 20, 48, 120, 0.75),
-        new MetricsSnapshot("Alpha/repo", Now, 30, 0, null, null, null, null, null, null));
+        new MetricsSnapshot("zeta/repo", Now, 30, 4, 2.5, 6, 20, 48, 120, 0.75, 10.5, 24),
+        new MetricsSnapshot("Alpha/repo", Now, 30, 0, null, null, null, null, null, null, null, null));
 
     private readonly MetricsEndpoint _endpoint;
 
@@ -50,8 +50,8 @@ public class MetricsEndpointTests
     {
         _reader.History =
         [
-            new MetricsSnapshot("zeta/repo", Now, 30, 4, 2.5, 6, 20, 48, 120, 0.75),
-            new MetricsSnapshot("zeta/repo", Now.AddDays(-1), 30, 3, 4.5, 6, 20, 48, 120, 0.75),
+            new MetricsSnapshot("zeta/repo", Now, 30, 4, 2.5, 6, 20, 48, 120, 0.75, 10.5, 24),
+            new MetricsSnapshot("zeta/repo", Now.AddDays(-1), 30, 3, 4.5, 6, 20, 48, 120, 0.75, 10.5, 24),
         ];
 
         var response = await _endpoint.HandleAsync(Request("GET", "/history", "zeta/repo"), CancellationToken.None);

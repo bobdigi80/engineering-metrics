@@ -17,4 +17,10 @@ public sealed record PullRequest(
     public TimeSpan CycleTime => MergedAt - CreatedAt;
 
     public TimeSpan? TimeToFirstReview => FirstReviewAt - CreatedAt;
+
+    /// <summary>Time from the first review to the merge; null if no review occurred before or at the merge.</summary>
+    public TimeSpan? ReviewToMerge =>
+        FirstReviewAt is { } firstReviewAt && firstReviewAt <= MergedAt
+            ? MergedAt - firstReviewAt
+            : null;
 }
