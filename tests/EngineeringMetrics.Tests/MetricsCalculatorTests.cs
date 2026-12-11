@@ -24,6 +24,8 @@ public class MetricsCalculatorTests
         Assert.Null(snapshot.MedianCycleTimeHours);
         Assert.Null(snapshot.MedianHoursToFirstReview);
         Assert.Null(snapshot.ReviewedShare);
+        Assert.Null(snapshot.MedianHoursReviewToMerge);
+        Assert.Null(snapshot.P90HoursReviewToMerge);
     }
 
     [Fact]
@@ -45,6 +47,8 @@ public class MetricsCalculatorTests
         Assert.Equal(2.8, snapshot.P90HoursToFirstReview);
         Assert.Equal(200, snapshot.MedianSize);
         Assert.Equal(1, snapshot.ReviewedShare);
+        Assert.Equal(18, snapshot.MedianHoursReviewToMerge);
+        Assert.Equal(25.2, snapshot.P90HoursReviewToMerge);
     }
 
     [Fact]
@@ -70,6 +74,23 @@ public class MetricsCalculatorTests
 
         Assert.Null(snapshot.MedianHoursToFirstReview);
         Assert.Equal(0, snapshot.ReviewedShare);
+        Assert.Null(snapshot.MedianHoursReviewToMerge);
+        Assert.Null(snapshot.P90HoursReviewToMerge);
+    }
+
+    [Fact]
+    public void Review_after_merge_is_excluded_from_review_to_merge_metrics()
+    {
+        var prs = new[]
+        {
+            Pr(1, cycleHours: 10, reviewHours: 4),
+            Pr(2, cycleHours: 10, reviewHours: 12),
+        };
+
+        var snapshot = MetricsCalculator.Calculate("o/r", prs, Now, Window);
+
+        Assert.Equal(6, snapshot.MedianHoursReviewToMerge);
+        Assert.Equal(6, snapshot.P90HoursReviewToMerge);
     }
 
     [Fact]
