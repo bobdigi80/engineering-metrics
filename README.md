@@ -13,6 +13,7 @@ For pull requests merged in the last 30 days, per repository:
 | Metric | Definition |
 |---|---|
 | Time to first review | PR opened → first submitted review by someone other than the author. Median and p90. |
+| Review-to-merge time | First review by someone other than the author -> merged. Median and p90. PRs reviewed only after merging are excluded. |
 | Cycle time | PR opened → merged. Median and p90. |
 | PR size | Lines added + deleted. Median. |
 | Reviewed share | Fraction of merged PRs that had at least one review before or after merging. |
@@ -74,7 +75,9 @@ The Lambda entry points (`Function.cs`) only read configuration and wire depende
       "medianCycleTimeHours": 21.4,
       "p90CycleTimeHours": 140.8,
       "medianSize": 86,
-      "reviewedShare": 0.96
+      "reviewedShare": 0.96,
+      "medianHoursReviewToMerge": 18.2,
+      "p90HoursReviewToMerge": 124.6
     }
   ]
 }
