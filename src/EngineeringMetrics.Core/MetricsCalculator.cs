@@ -18,12 +18,16 @@ public static class MetricsCalculator
 
         if (merged.Count == 0)
         {
-            return new MetricsSnapshot(repository, now, windowDays, 0, null, null, null, null, null, null);
+            return new MetricsSnapshot(repository, now, windowDays, 0, null, null, null, null, null, null, null, null);
         }
 
         var reviewHours = merged
             .Where(pr => pr.TimeToFirstReview is not null)
             .Select(pr => pr.TimeToFirstReview!.Value.TotalHours)
+            .ToList();
+        var reviewToMergeHours = merged
+            .Where(pr => pr.ReviewToMerge is not null)
+            .Select(pr => pr.ReviewToMerge!.Value.TotalHours)
             .ToList();
         var cycleHours = merged.Select(pr => pr.CycleTime.TotalHours).ToList();
         var sizes = merged.Select(pr => (double)pr.Size).ToList();
@@ -38,7 +42,9 @@ public static class MetricsCalculator
             MedianCycleTimeHours: Round(Percentile.Of(cycleHours, 0.5)),
             P90CycleTimeHours: Round(Percentile.Of(cycleHours, 0.9)),
             MedianSize: (int)Math.Round(Percentile.Of(sizes, 0.5)),
-            ReviewedShare: Math.Round((double)reviewHours.Count / merged.Count, 2));
+            ReviewedShare: Math.Round((double)reviewHours.Count / merged.Count, 2),
+            MedianHoursReviewToMerge: reviewToMergeHours.Count > 0 ? Round(Percentile.Of(reviewToMergeHours, 0.5)) : null,
+            P90HoursReviewToMerge: reviewToMergeHours.Count > 0 ? Round(Percentile.Of(reviewToMergeHours, 0.9)) : null);
     }
 
     private static double Round(double hours) => Math.Round(hours, 1);
