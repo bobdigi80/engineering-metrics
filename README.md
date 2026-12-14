@@ -170,6 +170,41 @@ To deploy by hand: publish both Lambdas (see above), then `npx cdk deploy Engine
 
 To change which repositories are measured, edit `repositories` in `cdk.json`.
 
+## Operating it
+
+### Schedule
+
+The collector runs daily at 05:00 UTC from an EventBridge rule, with a five-minute timeout and one retry.
+
+### When the collector fails
+
+The `CollectorFailed` alarm fires when any collector invocation fails within an hour. Because a collector run fails if any repository fails, this covers bad or expired tokens, renamed repositories, and GitHub outages. It notifies the SNS topic in the `AlertsTopicArn` output (subscribing is covered in Deploying, step 5).
+
+### Running the collector by hand
+
+Because CloudFormation generates Lambda function names, first find the collector's function name:
+
+```
+aws lambda list-functions --query "Functions[?contains(FunctionName, 'Collector')].FunctionName" --output text
+```
+
+Then invoke it by hand (it ignores its input payload):
+
+```
+aws lambda invoke --function-name <name> response.json
+```
+
+### Logs
+
+Both Lambdas log to their own CloudWatch log groups, which are kept for two weeks.
+
+### Stack outputs
+
+The key stack outputs are:
+- `ApiUrl`: the Function URL serving the API.
+- `TableName`: the DynamoDB table storing metrics snapshots. Because the table only holds data that the next collector run rebuilds, it is safe to delete with the stack.
+- `AlertsTopicArn`: the SNS topic for failure alerts.
+
 ## Cost
 
 At portfolio traffic, everything is pay-per-use and expected to cost well under $1 a month: Lambda requests and compute fall inside the always-free tier, DynamoDB on-demand handles a few writes a day, and logs are kept for two weeks. The guardrails stack adds a $5 monthly budget with email alerts as a backstop, and the public API Lambda is limited to five concurrent executions so abuse of the URL cannot run up a bill.
