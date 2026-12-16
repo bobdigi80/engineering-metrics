@@ -83,9 +83,15 @@ The Lambda entry points (`Function.cs`) only read configuration and wire depende
 }
 ```
 
-`GET /history?repository=owner/name` returns up to 90 days of daily snapshots for one repository, oldest first, as `{ "repository": "...", "snapshots": [ ... ] }` with the same fields.
+`GET /history?repository=owner/name` returns up to 90 days of daily snapshots for one repository, oldest first, as `{ "repository": "...", "snapshots": [ ... ] }` with the same fields. For a repository that the service does not track, it returns `200` with an empty `snapshots` list.
 
-Responses are cacheable for an hour. CORS allows the origins in `cdk.json`.
+| Request | Status | Body |
+|---|---|---|
+| Non-GET request | 405 | `{ "error": "Method not allowed" }` |
+| Any path other than `/`, `/metrics` and `/history` | 404 | `{ "error": "Not found" }` |
+| `/history` with missing, blank, or over-140-character repository | 400 | `{ "error": "Pass ?repository=owner/name" }` |
+
+Successful responses send `Cache-Control: public, max-age=3600`. Errors send `Cache-Control: no-store`. Every response sends `Vary: Origin`, so a browser that cached a direct visit does not reuse that copy for a cross-origin fetch. CORS preflight is answered by the Function URL itself.
 
 ## Running locally
 
