@@ -13,12 +13,12 @@ For pull requests merged in the last 30 days, per repository:
 | Metric | Definition |
 |---|---|
 | Time to first review | PR opened → first submitted review by someone other than the author. Median and p90. |
-| Review-to-merge time | First review by someone other than the author -> merged. Median and p90. PRs reviewed only after merging are excluded. |
+| Review-to-merge time | First review by someone other than the author → merged. Median and p90. PRs reviewed only after merging are excluded. |
 | Cycle time | PR opened → merged. Median and p90. |
 | PR size | Lines added + deleted. Median. |
 | Reviewed share | Fraction of merged PRs that had at least one review before or after merging. |
 
-Bot-authored PRs (e.g. Dependabot) are excluded, and bot reviews don't count as a first review, because both skew the numbers. Percentiles use linear interpolation (the same as Excel's `PERCENTILE.INC`).
+Bot-authored PRs (e.g. Dependabot) are excluded, and bot reviews don't count as a first review, because both skew the numbers. Percentiles use linear interpolation (the same as Excel's `PERCENTILE.INC`). Times are in hours rounded to 1 decimal place. Median PR size is a whole number of lines, and reviewed share is rounded to 2 decimal places. Time-to-first-review values use only PRs with a first review; review-to-merge values use only PRs reviewed before merging. Cycle time and size use every merged PR in the window. If no PR merged in the window, `mergedPullRequests` is `0` and every other value is `null`; if PRs merged but none was reviewed, review times are `null`.
 
 ## Architecture
 
