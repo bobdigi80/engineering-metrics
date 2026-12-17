@@ -213,7 +213,15 @@ The key stack outputs are:
 
 ## Cost
 
-At portfolio traffic, everything is pay-per-use and expected to cost well under $1 a month: Lambda requests and compute fall inside the always-free tier, DynamoDB on-demand handles a few writes a day, and logs are kept for two weeks. The guardrails stack adds a $5 monthly budget with email alerts as a backstop, and the public API Lambda is limited to five concurrent executions so abuse of the URL cannot run up a bill.
+At portfolio traffic, everything is pay-per-use and expected to cost well under $1 a month.
+
+| Item | Cost or limit | Reason |
+|---|---|---|
+| Lambda requests and compute | Always-free tier | Requests and compute. |
+| DynamoDB | On-demand | A few writes a day. |
+| Logs | Kept for two weeks | |
+| Guardrails stack | $5 monthly budget with email alerts | Use as a backstop. |
+| Public API Lambda | Limited to five concurrent executions | Prevent abuse of the URL from running up a bill. |
 
 ## License
 
