@@ -178,13 +178,13 @@ To change which repositories are measured, edit `repositories` in `cdk.json`.
 
 ## Operating it
 
-### Schedule
+### Troubleshooting
 
-The collector runs daily at 05:00 UTC from an EventBridge rule, with a five-minute timeout and one retry.
-
-### When the collector fails
-
-The `CollectorFailed` alarm fires when any collector invocation fails within an hour. Because a collector run fails if any repository fails, this covers bad or expired tokens, renamed repositories, and GitHub outages. It notifies the SNS topic in the `AlertsTopicArn` output (subscribing is covered in Deploying, step 5).
+| Situation | What happens | What to do |
+|---|---|---|
+| The collector needs to run | It runs daily at 05:00 UTC from an EventBridge rule, with a five-minute timeout and one retry. | Run it by hand if needed; see [Running the collector by hand](#running-the-collector-by-hand). |
+| A collector invocation fails | The `CollectorFailed` alarm fires when any collector invocation fails within an hour. A collector run fails if any repository fails, covering bad or expired tokens, renamed repositories, and GitHub outages. | It notifies the SNS topic in the `AlertsTopicArn` output; subscribing is covered in [Deploying, step 5](#one-time-setup). |
+| The collector or API needs investigation | Both Lambdas log to their own CloudWatch log groups, which are kept for two weeks. | Check the relevant Lambda's log group. |
 
 ### Running the collector by hand
 
@@ -199,10 +199,6 @@ Then invoke it by hand (it ignores its input payload):
 ```
 aws lambda invoke --function-name <name> response.json
 ```
-
-### Logs
-
-Both Lambdas log to their own CloudWatch log groups, which are kept for two weeks.
 
 ### Stack outputs
 
