@@ -40,6 +40,7 @@ public sealed class MetricsStack : Stack
             RemovalPolicy = RemovalPolicy.DESTROY,
         });
 
+        var collectorLogs = LogGroup(this, "CollectorLogs");
         var collector = new Function(this, "Collector", new FunctionProps
         {
             Description = "Collects pull request metrics from GitHub on a schedule",
@@ -49,7 +50,7 @@ public sealed class MetricsStack : Stack
             Code = Code.FromAsset("artifacts/collector"),
             MemorySize = 512,
             Timeout = Duration.Minutes(5),
-            LogGroup = LogGroup(this, "CollectorLogs"),
+            LogGroup = collectorLogs,
             Environment = new Dictionary<string, string>
             {
                 ["TABLE_NAME"] = table.TableName,
@@ -89,6 +90,27 @@ public sealed class MetricsStack : Stack
             TreatMissingData = TreatMissingData.NOT_BREACHING,
         });
         collectorFailed.AddAlarmAction(new SnsAction(alerts));
+
+        var tokenRejectedFilter = collectorLogs.AddMetricFilter("TokenRejectedFilter", new MetricFilterOptions
+        {
+            FilterPattern = FilterPattern.Literal("\"GitHub rejected the token\""),
+            MetricNamespace = "EngineeringMetrics",
+            MetricName = "GitHubTokenRejected",
+            MetricValue = "1",
+        });
+        var tokenRejected = new Alarm(this, "GitHubTokenRejected", new AlarmProps
+        {
+            AlarmDescription =
+                "GitHub rejected the collector's token (401), it has probably expired. Create a fine-grained token "
+                + $"(public repositories, read-only), then run aws ssm put-parameter --name {props.GitHubTokenParameter} "
+                + "--type SecureString --overwrite --value <token>",
+            Metric = tokenRejectedFilter.Metric(new MetricOptions { Period = Duration.Hours(1), Statistic = "Sum" }),
+            Threshold = 1,
+            EvaluationPeriods = 1,
+            ComparisonOperator = ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            TreatMissingData = TreatMissingData.NOT_BREACHING,
+        });
+        tokenRejected.AddAlarmAction(new SnsAction(alerts));
 
         var api = new Function(this, "Api", new FunctionProps
         {
