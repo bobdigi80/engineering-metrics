@@ -112,36 +112,20 @@ npx cdk synth
 
 ## Configuration
 
-The service is configured via `cdk.json` context, command-line options during deployment, and Lambda environment variables set automatically by the CDK stack.
+The service is configured via `cdk.json` context, command-line options passed as `-c key=value` on `cdk deploy`, and Lambda environment variables set automatically by the CDK stack, so you do not set them by hand.
 
-### `cdk.json`
-
-| Setting | What it does | Example |
-|---|---|---|
-| `repositories` | Comma-separated list of GitHub repositories to measure. | `aws/aws-lambda-dotnet,microsoft/aspire,App-vNext/Polly` |
-| `allowedOrigins` | Comma-separated origins permitted by CORS on the API Function URL. | `https://ianpotts.dev,https://www.ianpotts.dev,http://localhost:8000` |
-| `githubRepository` | GitHub repository containing the service workflow, used for OIDC trust. | `bobdigi80/engineering-metrics` |
-| `githubOidcSubjectPrefix` | OIDC subject prefix for the GitHub Actions deploy role trust. | `repo:bobdigi80@5314851/engineering-metrics@1459277097` |
-
-### Command line
-
-Passed as `-c key=value` on `cdk deploy`.
-
-| Setting | What it does | Default or example |
-|---|---|---|
-| `budgetEmail` | Email address for cost budget alerts; passing this synthesises the guardrails stack. | `you@example.com` (never committed) |
-| `createOidcProvider` | Whether to create an IAM OIDC provider for GitHub Actions. | `true` (set to `false` if already present) |
-
-### Lambda environment variables
-
-Set by the CDK stack; you do not set them by hand.
-
-| Setting | What it does | Default or example |
-|---|---|---|
-| `TABLE_NAME` | Name of the DynamoDB table storing metrics snapshots. | Set by CDK |
-| `REPOSITORIES` | Comma-separated list of repositories measured by the collector. | Set from `repositories` |
-| `GITHUB_TOKEN_PARAMETER` | SSM parameter name storing the GitHub personal access token. | `/engineering-metrics/github-token` |
-| `WINDOW_DAYS` | Number of days of pull request history to collect. | `30` |
+| Setting | Set in | What it does | Default or example |
+|---|---|---|---|
+| `repositories` | `cdk.json` | Comma-separated list of GitHub repositories to measure. | `aws/aws-lambda-dotnet,microsoft/aspire,App-vNext/Polly` |
+| `allowedOrigins` | `cdk.json` | Comma-separated origins permitted by CORS on the API Function URL. | `https://ianpotts.dev,https://www.ianpotts.dev,http://localhost:8000` |
+| `githubRepository` | `cdk.json` | GitHub repository containing the service workflow, used for OIDC trust. | `bobdigi80/engineering-metrics` |
+| `githubOidcSubjectPrefix` | `cdk.json` | OIDC subject prefix for the GitHub Actions deploy role trust. | `repo:bobdigi80@5314851/engineering-metrics@1459277097` |
+| `budgetEmail` | Command line | Email address for cost budget alerts; passing this synthesises the guardrails stack. | `you@example.com` (never committed) |
+| `createOidcProvider` | Command line | Whether to create an IAM OIDC provider for GitHub Actions. | `true` (set to `false` if already present) |
+| `TABLE_NAME` | Lambda environment | Name of the DynamoDB table storing metrics snapshots. | Set by CDK |
+| `REPOSITORIES` | Lambda environment | Comma-separated list of repositories measured by the collector. | Set from `repositories` |
+| `GITHUB_TOKEN_PARAMETER` | Lambda environment | SSM parameter name storing the GitHub personal access token. | `/engineering-metrics/github-token` |
+| `WINDOW_DAYS` | Lambda environment | Number of days of pull request history to collect. | `30` |
 
 ## Deploying
 
