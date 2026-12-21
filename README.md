@@ -132,7 +132,7 @@ The service is configured via `cdk.json` context, command-line options passed as
 ### One-time setup
 
 1. **Bootstrap CDK** in your account and region: `npx cdk bootstrap`
-2. **Store a GitHub token.** Create a fine-grained personal access token with read-only access to public repositories, then:
+2. **Store a GitHub token.** Create a fine-grained personal access token with read-only access to public repositories and note the token's expiry date (`GitHubTokenRejected` fires once it expires), then:
    ```
    aws ssm put-parameter --name /engineering-metrics/github-token --type SecureString --value <token>
    ```
@@ -168,6 +168,7 @@ To change which repositories are measured, edit `repositories` in `cdk.json`.
 |---|---|---|
 | The collector needs to run | It runs daily at 05:00 UTC from an EventBridge rule, with a five-minute timeout and one retry. | Run it by hand if needed; see [Running the collector by hand](#running-the-collector-by-hand). |
 | A collector invocation fails | The `CollectorFailed` alarm fires when any collector invocation fails within an hour. A collector run fails if any repository fails, covering bad or expired tokens, renamed repositories, and GitHub outages. | It notifies the SNS topic in the `AlertsTopicArn` output; subscribing is covered in [Deploying, step 5](#one-time-setup). |
+| GitHub rejects the collector token | The collector logs `GitHub rejected the token (401)`. `GitHubTokenRejected` fires as well as `CollectorFailed`. | Create a new token and replace the parameter with `aws ssm put-parameter --name /engineering-metrics/github-token --type SecureString --overwrite --value <token>`; no redeploy is needed. |
 | The collector or API needs investigation | Both Lambdas log to their own CloudWatch log groups, which are kept for two weeks. | Check the relevant Lambda's log group. |
 
 ### Running the collector by hand
