@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using EngineeringMetrics.Core;
@@ -78,6 +79,12 @@ public sealed class GitHubGraphQlClient(HttpClient http) : IGitHubClient
                 cancellationToken);
 
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                // The GitHubTokenRejected metric filter in MetricsStack matches this wording.
+                throw new GitHubApiException($"GitHub rejected the token (401) for {repository}; it has probably expired or been revoked.");
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 throw new GitHubApiException($"GitHub returned {(int)response.StatusCode} for {repository}.");

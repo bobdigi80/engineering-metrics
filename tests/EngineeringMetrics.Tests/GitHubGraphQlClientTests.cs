@@ -49,12 +49,25 @@ public class GitHubGraphQlClientTests
     }
 
     [Fact]
-    public async Task Http_error_throws()
+    public async Task Rejected_token_says_so()
     {
         var handler = new StubHandler { Status = HttpStatusCode.Unauthorized };
 
-        await Assert.ThrowsAsync<GitHubApiException>(() =>
+        var exception = await Assert.ThrowsAsync<GitHubApiException>(() =>
             Client(handler).GetMergedPullRequestsSinceAsync("a/b", Since, CancellationToken.None));
+
+        Assert.Equal("GitHub rejected the token (401) for a/b; it has probably expired or been revoked.", exception.Message);
+    }
+
+    [Fact]
+    public async Task Http_error_throws()
+    {
+        var handler = new StubHandler { Status = HttpStatusCode.InternalServerError };
+
+        var exception = await Assert.ThrowsAsync<GitHubApiException>(() =>
+            Client(handler).GetMergedPullRequestsSinceAsync("a/b", Since, CancellationToken.None));
+
+        Assert.Equal("GitHub returned 500 for a/b.", exception.Message);
     }
 
     private static GitHubGraphQlClient Client(StubHandler handler) =>
