@@ -170,6 +170,7 @@ To change which repositories are measured, edit `repositories` in `cdk.json`.
 | A collector invocation fails | The `CollectorFailed` alarm fires when any collector invocation fails within an hour. A collector run fails if any repository fails, covering bad or expired tokens, renamed repositories, and GitHub outages. | It notifies the SNS topic in the `AlertsTopicArn` output; subscribing is covered in [Deploying, step 5](#one-time-setup). |
 | GitHub rejects the collector token | The collector logs `GitHub rejected the token (401)`. `GitHubTokenRejected` fires as well as `CollectorFailed`. | Create a new token and replace the parameter with `aws ssm put-parameter --name /engineering-metrics/github-token --type SecureString --overwrite --value <token>`; no redeploy is needed. |
 | The collector or API needs investigation | Both Lambdas log to their own CloudWatch log groups, which are kept for two weeks. | Check the relevant Lambda's log group. |
+| You need to find the collector's log group | CloudFormation generates the log group's name. | Run `aws logs describe-log-groups --log-group-name-prefix EngineeringMetrics-CollectorLogs --query "logGroups[].logGroupName" --output text` to print the name. |
 
 ### Running the collector by hand
 
